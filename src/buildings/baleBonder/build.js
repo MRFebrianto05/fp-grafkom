@@ -1,6 +1,6 @@
 import { defaultParams } from './params.js';
 import { validateParams } from './validate.js';
-import { wallPostPositions, upperFramePositions, upperFrameBeams, upperEaveHeight } from './layout.js';
+import { wallPostPositions, upperFramePositions, upperFrameBeams, upperEaveHeight, stairBlocks } from './layout.js';
 import { getMaterials } from '../../shared/materials.js';
 import { namedGroup, box, meshFromPart } from '../../shared/parts.js';
 import { placeWallPanel } from '../../shared/wallPanel.js';
@@ -13,12 +13,19 @@ import { getPartInfo } from '../../content/konten.js';
 const NAMA = 'Bale Bonder';
 const info = (id) => getPartInfo(NAMA, id);
 
-/** Pondasi batu: limas persegi terpancung, bawah lebih lebar dari atas. */
-function buildFoundation({ footprint, plinth }, mats) {
+/**
+ * Pondasi batu: limas persegi terpancung, bawah lebih lebar dari atas, dengan tangga di depan pintu. Tutup atas dan
+ * tangga boleh diinjak mode jalan; sisi miring tetap penghalang agar pondasi hanya bisa dinaiki lewat tangga.
+ */
+function buildFoundation(p, mats) {
+  const { footprint, plinth } = p;
   const g = namedGroup('Foundation');
   const half = footprint.side / 2;
   const data = buildFrustumData({ bottomHalf: half + plinth.batter, topHalf: half, bottomY: 0, topY: plinth.height });
-  g.add(meshFromPart(data.sides, mats.stone, info('pondasi')), meshFromPart(data.cap, mats.stone, info('pondasi')));
+  const walkable = { ...info('pondasi'), walkable: true };
+  const stairs = createInstancedBoxes(stairBlocks(p), mats.stone, walkable);
+  stairs.name = 'Tangga';
+  g.add(meshFromPart(data.sides, mats.stone, info('pondasi')), meshFromPart(data.cap, mats.stone, walkable), stairs);
   return g;
 }
 

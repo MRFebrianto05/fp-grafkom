@@ -6,7 +6,13 @@ export const defaultParams = {
   plinth: { height: 0.96, batter: 0.24 }, // batter: bawah lebih lebar, tiap sisi
   wall: { height: 1.86, thickness: 0.06, recess: 0.06 }, // recess: muka panel di belakang muka tiang
   posts: { perSide: 12, size: 0.18 }, // perSide termasuk sudut, harus genap
-  door: { width: 0.6, height: 1.32 }, // lebar bersih di antara kusen
+  // Lebar bersih di antara kusen. Lebar 0,6 → 0,75 (2026-12-08) agar mode jalan bisa lewat (badan 0,6 m);
+  // lihat reference/README.md §C2.
+  door: { width: 0.75, height: 1.32 },
+  // (usul) Tangga depan: dua balok batu + pondasi = tiga anak tangga setinggi plinth.height / 3. tread = pijakan
+  // yang terlihat, diukur dari muka miring pondasi. 0,35 (bukan 0,30): dengan pijakan 0,30, tepi depan badan mode jalan
+  // sudah di atas muka miring pondasi sebelum naik ke anak tangga kedua, sehingga langkah ditolak.
+  stairs: { width: 1.0, tread: 0.35 },
   roof: { eaveHeight: 2.28, eaveHalfWidth: 4.68, topHeight: 4.68, topHalfWidth: 1.2, thickness: 0.24 },
   upperRoof: { gap: 0.3, eaveHalfWidth: 1.8, topHalfWidth: 0.24, apexHeight: 6.0, thickness: 0.144 },
   upperFrame: { halfWidth: 1.08, postsPerSide: 3, size: 0.144 }, // halfWidth: muka luar tiang rangka

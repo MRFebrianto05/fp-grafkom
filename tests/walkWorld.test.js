@@ -1,5 +1,6 @@
 // Mode jalan masuk rumah: raycast ke mesh bangunan sungguhan (Bale Tani dan Bale Bonder).
 import { test, expect } from 'vitest';
+import * as THREE from 'three';
 import { build as buildTani } from '../src/buildings/baleTani/build.js';
 import { build as buildBonder } from '../src/buildings/baleBonder/build.js';
 import { createWalkWorld } from '../src/interaction/walkWorld.js';
@@ -81,13 +82,29 @@ test('floorAt: tanah di luar bangunan, permukaan walkable/tidak di dalam', () =>
   expect(atap.y).toBeGreaterThan(2.5);
 });
 
-test('Bale Bonder tidak bisa dimasuki: tetap di tanah dan di luar denah', () => {
-  const bonder = buildBonder();
-  bonder.updateMatrixWorld(true);
-  const w = createWalkWorld([bonder]);
-  const end = walk(w, { x: 0, z: 7.2 / 2 + 2, y: 0, eye: 1.6 }, fwd, 5);
+const bonder = buildBonder();
+bonder.updateMatrixWorld(true);
+const bonderWorld = createWalkWorld([bonder]);
+
+test('Bale Bonder bisa dimasuki: naik tangga, lewat pintu (juga agak menyerong), berdiri di lantai', () => {
+  for (const x of [0, 0.2, -0.2]) {
+    const end = walk(bonderWorld, { x, z: 6, y: 0, eye: 1.6 }, fwd, 8);
+    expect(end.y, `x = ${x}`).toBeCloseTo(0.965, 2);
+    expect(end.z, `x = ${x}`).toBeLessThan(3);
+  }
+});
+
+test('Bale Bonder: berhenti di depan gendang dan penyangganya, tidak menembus', () => {
+  const box = new THREE.Box3();
+  for (const n of ['Penyangga', 'GendangMame', 'GendangNine', 'Pemantok']) box.expandByObject(bonder.getObjectByName(n));
+  const end = walk(bonderWorld, { x: 0, z: 6, y: 0, eye: 1.6 }, fwd, 8);
+  expect(end.z).toBeGreaterThan(box.max.z);
+});
+
+test('Bale Bonder: pondasi tidak bisa dipanjat di luar tangga', () => {
+  const end = walk(bonderWorld, { x: 2, z: 6, y: 0, eye: 1.6 }, fwd, 5);
   expect(end.y).toBe(0);
-  expect(end.z).toBeGreaterThan(7.2 / 2);
+  expect(end.z).toBeGreaterThan(3.6);
 });
 
 test('daun pintu depan yang terbuka tidak menghalangi: jalur lurus di tengah dan sisi kiri pintu tetap sampai bale-dalem', () => {

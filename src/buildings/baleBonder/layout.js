@@ -52,3 +52,23 @@ export function upperFrameBeams({ upperFrame }) {
 export function upperEaveHeight({ roof, upperRoof }) {
   return roof.topHeight + upperRoof.gap + upperRoof.thickness;
 }
+
+/**
+ * Tangga depan: dua balok batu yang bersama pondasi membentuk tiga anak tangga setinggi plinth.height / 3, plus balok
+ * pengisi yang menutup muka miring pondasi di atas anak tangga kedua (anak tangga teratas jadi bermuka tegak; tanpa
+ * itu tepi depan badan mode jalan selalu jatuh di muka miring yang tidak boleh diinjak). Balok atas mulai dari garis
+ * tiang (tersembunyi di dalam muka miring pondasi); setiap pijakan terlihat selebar `stairs.tread`, diukur dari muka
+ * miring pondasi setinggi balok atas. Balok tidak saling menumpuk.
+ * @returns {Array<{ position: number[], size: number[] }>} balok atas, balok bawah, balok pengisi
+ */
+export function stairBlocks({ footprint, plinth, stairs }) {
+  const half = footprint.side / 2;
+  const rise = plinth.height / 3;
+  const face = half + plinth.batter * (1 - (2 * rise) / plinth.height); // muka miring pondasi setinggi balok atas
+  const block = (y0, y1, z0, z1) => ({ position: [0, (y0 + y1) / 2, (z0 + z1) / 2], size: [stairs.width, y1 - y0, z1 - z0] });
+  return [
+    block(0, 2 * rise, half, face + stairs.tread),
+    block(0, rise, face + stairs.tread, face + 2 * stairs.tread),
+    block(2 * rise, plinth.height, half, face),
+  ];
+}

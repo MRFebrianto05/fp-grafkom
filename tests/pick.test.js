@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import * as THREE from 'three';
-import { isClick, isShown, pickPart } from '../src/interaction/pick.js';
+import { isClick, isShown, pickPart, pickWithin, WALK_PICK_DISTANCE } from '../src/interaction/pick.js';
 import { setCutaway } from '../src/interaction/cutaway.js';
 import { build } from '../src/buildings/baleTani/build.js';
 
@@ -50,4 +50,22 @@ test('pickPart: kosong → null; yang terlihat pertama tanpa id menghalangi → 
   const hidden = new THREE.Mesh();
   hidden.visible = false;
   expect(pickPart([{ object: hidden }, { object: withId }])).toEqual({ object: withId, part: withId.userData });
+});
+
+/** Hit buatan: mesh terlihat dengan `userData` tertentu, pada jarak tertentu. */
+const hitAt = (distance, userData) => {
+  const object = new THREE.Mesh();
+  object.userData = userData;
+  return { object, distance };
+};
+
+test('pickWithin: bagian dalam jarak bidik dipilih, yang lebih jauh tidak', () => {
+  expect(WALK_PICK_DISTANCE).toBe(4);
+  expect(pickWithin([hitAt(2, { id: 'gendang-mame' })], 4).part.id).toBe('gendang-mame');
+  expect(pickWithin([hitAt(5, { id: 'gendang-mame' })], 4)).toBeNull();
+});
+
+test('pickWithin: benda terdekat menghalangi (dinding menang, mesh tanpa id = null)', () => {
+  expect(pickWithin([hitAt(1, { id: 'dinding' }), hitAt(2, { id: 'gendang-mame' })], 4).part.id).toBe('dinding');
+  expect(pickWithin([hitAt(1, {}), hitAt(2, { id: 'gendang-mame' })], 4)).toBeNull();
 });

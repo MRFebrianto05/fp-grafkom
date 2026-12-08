@@ -64,7 +64,10 @@ function validateInterior(p) {
 
 export function validateParams(p) {
   checkPositive(p);
-  const { footprint: { side }, plinth, wall, posts, door, roof, upperRoof, upperFrame } = p;
+  const { footprint: { side }, plinth, wall, posts, door, roof, upperRoof, upperFrame, stairs } = p;
+
+  if (plinth.height / 3 > 0.4) fail('tangga: anak tangga lebih tinggi dari 0,4 m (batas undakan mode jalan)');
+  if (stairs.width < door.width) fail('tangga: lebih sempit dari pintu');
 
   if (!Number.isInteger(posts.perSide) || posts.perSide % 2 !== 0) fail('jumlah tiang per sisi harus bilangan genap');
   if (posts.perSide < 4) fail('jumlah tiang per sisi minimal 4');

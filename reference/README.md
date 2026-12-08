@@ -237,6 +237,8 @@ Mame bunyi tinggi "dag", nine rendah "dug", dimainkan saling imbal.
 9. **Jumlah reyong:** hanya 4 dari 9 reyong Sanggar Mertaq Mi yang dibuat, karena sajian "biasanya" memakai dua pemain × dua reyong.
 10. **"Luas dalam" kenceng 14 cm** ditafsirkan sebagai diameter tonjolan tengah (usul tafsiran).
 11. **Jumlah kenceng** tidak disebut sumber ("semakin banyak kenceng semakin ramai"), jadi 2 pasang kenceng + 1 pasang rincik (usul). Saputra 2019 juga menulis *rinciq*.
+12. **Tangga depan** belum ditemukan sumber bentuknya. Dibuat supaya Bale Bonder bisa dimasuki di mode jalan: 3 anak tangga setinggi 0,32 m (sepertiga pondasi), lebar 1,0 m, pijakan 0,35 m, dan anak tangga teratas bermuka tegak **(usul)**. Pijakan dibuat 0,35, bukan 0,30, supaya mode jalan bisa naik.
+13. **Lebar pintu** diubah dari 0,6 m ke 0,75 m (2026-12-08) demi mode jalan, karena lebar badan pemain 0,6 m. Ukuran semula adalah estimasi tim dari gambar acuan.
 
 ### Sumber
 - Saputra, G. A. M. (2019). Kajian Instrumentasi dan Organologi Gendang Beleq Sanggar Mertaq Mi Lombok Tengah.

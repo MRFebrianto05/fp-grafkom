@@ -15,8 +15,15 @@ test('params default valid dan dikembalikan', () => {
   expect(validateParams(defaultParams)).toBe(defaultParams);
 });
 
+test('pintu 0,75 m (bisa dilewati mode jalan) dan tangga (usul)', () => {
+  expect(defaultParams.door.width).toBe(0.75);
+  expect(defaultParams.stairs).toEqual({ width: 1.0, tread: 0.35 });
+});
+
 test.each([
   ['footprint.side', -1, /positif/],
+  ['stairs.width', 0.5, /tangga/],
+  ['plinth.height', 1.5, /tangga/],
   ['posts.perSide', 11, /genap/],
   ['posts.perSide', 2, /tiang/],
   ['door.width', 1.56, /pintu/],

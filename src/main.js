@@ -4,7 +4,8 @@ import { createCameraControls } from './interaction/controls.js';
 import { createVillage } from './scene/village.js';
 import { createViews } from './interaction/views.js';
 import { isCutawayKey, setCutaway } from './interaction/cutaway.js';
-import { isClick, isShown, pickPart } from './interaction/pick.js';
+import { isClick, isShown, pickPart, pickWithin, WALK_PICK_DISTANCE } from './interaction/pick.js';
+import { createPartCard } from './ui/partCard.js';
 import { keyToView } from './ui/selector.js';
 import { createWorkspaceUI, boxForPart } from './ui/workspace.js';
 import { DEFAULT_TIME } from './scene/timeOfDay.js';
@@ -66,9 +67,14 @@ function resizeViewport() {
   renderer.setSize(w, h, false);
 }
 
+// Kartu info bagian di mode jalan: di atas kanvas dekat titik bidik, seperti HUD (panel detail sidebar hanya untuk
+// tampilan bangunan aktif).
+const walkCard = createPartCard(document.getElementById('walk-hud').parentElement, { onClose: () => clearPick() });
+
 function clearPick() {
   picked = null;
   highlight.visible = false;
+  walkCard.hide();
   ui.setPickedPart(null);
 }
 
@@ -137,10 +143,8 @@ const controls = createCameraControls(camera, renderer, {
   buildings: village.buildings,
   views,
   onModeChange: (next) => {
-    if (next === 'walk') {
-      clearPick();
-      setTourState(false);
-    }
+    clearPick(); // juga saat keluar mode jalan: kartu dan sorotan bidikan ditutup
+    if (next === 'walk') setTourState(false);
     ui.setMode(next);
     resizeViewport();
   },
@@ -182,7 +186,17 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   if (e.button !== 0 || !pointerDown) return;
   const down = pointerDown;
   pointerDown = null;
-  if (!isClick(down, { x: e.clientX, y: e.clientY }) || controls.mode() === 'walk') return;
+  if (!isClick(down, { x: e.clientX, y: e.clientY })) return;
+  if (controls.mode() === 'walk') {
+    // Bidik titik tengah layar; pointer tetap terkunci.
+    raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+    const hit = pickWithin(raycaster.intersectObjects(village.buildings, true), WALK_PICK_DISTANCE);
+    if (!hit) { clearPick(); return; }
+    highlight.box.setFromObject(hit.object);
+    highlight.visible = true;
+    walkCard.show(hit.part);
+    return;
+  }
   const rect = renderer.domElement.getBoundingClientRect();
   raycaster.setFromCamera(
     new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1),

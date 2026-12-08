@@ -23,3 +23,11 @@ export function pickPart(intersections) {
   }
   return null;
 }
+
+/** (usul) Jarak bidik mode jalan (m): bagian lebih jauh dari ini tidak dipilih. */
+export const WALK_PICK_DISTANCE = 4;
+
+/** Seperti `pickPart`, tetapi hanya hit sejauh ≤ maxDistance (bidikan titik tengah layar di mode jalan). */
+export function pickWithin(intersections, maxDistance) {
+  return pickPart(intersections.filter((h) => h.distance <= maxDistance));
+}
